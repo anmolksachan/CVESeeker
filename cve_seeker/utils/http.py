@@ -12,7 +12,7 @@ from typing import Any, Dict, Optional, Protocol
 
 try:
     import requests
-except Exception as exc:  # pragma: no cover - requests is a hard dependency
+except Exception as exc:  # pragma: no cover
     raise RuntimeError("The 'requests' package is required by CVESeeker") from exc
 
 from ..logging import get_logger

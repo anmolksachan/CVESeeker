@@ -3,7 +3,7 @@ import sys
 
 try:
     from .cli import main
-except ModuleNotFoundError as exc:  # pragma: no cover - import guidance
+except ModuleNotFoundError as exc:  # pragma: no cover
     missing = getattr(exc, "name", "") or str(exc)
     sys.stderr.write(
         f"[-] Missing dependency or package: {missing}\n"

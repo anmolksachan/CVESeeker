@@ -8,7 +8,7 @@ from __future__ import annotations
 import sys
 from typing import Optional
 
-try:  # colour is cosmetic; degrade gracefully
+try:  # colorama is optional
     from colorama import Fore, Style
     _HAVE_COLOR = True
 except Exception:  # pragma: no cover

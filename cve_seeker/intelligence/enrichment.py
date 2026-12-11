@@ -85,7 +85,7 @@ class Enricher:
         if self.epss is not None:
             try:
                 epss_map = self.epss.lookup_many(cve_list)
-            except Exception as exc:  # pragma: no cover - defensive
+            except Exception as exc:  # pragma: no cover
                 log.warning("EPSS enrichment failed: %s", exc)
 
         # KEV lookups up front (cached catalogue, cheap) - also used to order NVD.
@@ -95,7 +95,7 @@ class Enricher:
                 try:
                     if self.kev.lookup(cve):
                         kev_set.add(cve)
-                except Exception:  # pragma: no cover - defensive
+                except Exception:  # pragma: no cover
                     pass
 
         # NVD is strictly rate-limited, so the provider paces itself and we call
@@ -177,6 +177,6 @@ class Enricher:
     def _safe_nvd(self, cve: str):
         try:
             return self.nvd.lookup(cve)  # type: ignore[union-attr]
-        except Exception as exc:  # pragma: no cover - defensive
+        except Exception as exc:  # pragma: no cover
             log.warning("NVD lookup failed for %s: %s", cve, exc)
             return None

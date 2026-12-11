@@ -10,13 +10,13 @@ import logging as _logging
 import sys
 from typing import Optional
 
-try:  # colorama is a declared dependency; degrade gracefully if absent
+try:  # colorama is optional
     from colorama import Fore, Style
     from colorama import init as _color_init
 
     _color_init(autoreset=True)
     _HAVE_COLOR = True
-except Exception:  # pragma: no cover - colour is cosmetic
+except Exception:  # pragma: no cover
     _HAVE_COLOR = False
 
     class _Dummy:
@@ -48,7 +48,7 @@ class _BarAwareStreamHandler(_logging.StreamHandler):
         if bar is not None and bar.enabled and getattr(bar, "_stream", None) is self.stream:
             try:
                 bar.log(self.format(record))
-            except Exception:  # pragma: no cover - never let logging crash a run
+            except Exception:  # pragma: no cover
                 self.handleError(record)
             return
         super().emit(record)

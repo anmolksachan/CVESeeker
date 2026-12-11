@@ -142,7 +142,7 @@ class Config:
     cache_enabled: bool = True
     cache_ttl: int = 86_400  # seconds; KEV/EPSS/NVD responses are cached for a day
 
-    # Optional API credentials (all optional; features degrade gracefully)
+    # Optional API credentials
     nvd_api_key: Optional[str] = None
     github_token: Optional[str] = None
 

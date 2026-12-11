@@ -16,7 +16,7 @@ import sys
 import threading
 import time
 
-try:  # colour is cosmetic; degrade gracefully if colorama is absent
+try:  # colorama is optional
     from colorama import Fore, Style
     _HAVE_COLOR = True
 except Exception:  # pragma: no cover
@@ -50,7 +50,7 @@ def _stream_handles_unicode(stream) -> bool:
     try:
         (_SPINNER + _EIGHTHS + _FULL + _EMPTY).encode(enc)
         return True
-    except (UnicodeEncodeError, LookupError):  # pragma: no cover - rare locales
+    except (UnicodeEncodeError, LookupError):  # pragma: no cover
         return False
 
 

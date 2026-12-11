@@ -9,7 +9,7 @@ description = "Passive vulnerability intelligence platform: assets to vulnerabil
 readme = "README.md"
 requires-python = ">=3.9"
 license = { file = "LICENSE" }
-authors = [{ name = "Anmol K Sachan", email = "noreply@example.com" }]
+authors = [{ name = "Anmol K Sachan", email = "anmol221999@gmail.com" }]
 keywords = ["cve", "vulnerability", "intelligence", "passive", "shodan", "epss", "kev", "poc", "security"]
 classifiers = [
     "Programming Language :: Python :: 3",

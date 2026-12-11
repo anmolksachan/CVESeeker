@@ -404,6 +404,6 @@ class Engine:
                 try:
                     dest.write_bytes(latest.read_bytes())
                     paths[f"{fmt}_archived"] = str(dest)
-                except OSError as exc:  # pragma: no cover - defensive
+                except OSError as exc:  # pragma: no cover
                     log.warning("could not archive %s report: %s", fmt, exc)
         return paths

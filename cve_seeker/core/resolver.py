@@ -54,7 +54,7 @@ def resolve_domain(domain: str) -> Tuple[List[str], List[str]]:
                 target = str(rdata.target).rstrip(".")
                 if target and target != domain and target not in cnames:
                     cnames.append(target)
-        except Exception:  # pragma: no cover - CNAME is best-effort
+        except Exception:  # pragma: no cover
             pass
 
     return ips, cnames
