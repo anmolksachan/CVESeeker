@@ -1,0 +1,32 @@
+# Secrets
+.env
+
+# CVESeeker output / state
+LastScans/
+reports/*.json
+reports/*.html
+reports/*.csv
+*.db
+*.db-wal
+*.db-shm
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.env.local
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS
+.DS_Store

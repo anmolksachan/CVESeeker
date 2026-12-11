@@ -1,2 +1,8 @@
-colorama
-requests
+# CVESeeker runtime dependencies (minimal, standard-library first).
+# Reviewed packages, both long-established and widely used:
+#   requests  - HTTP client for provider APIs (PSF/urllib3 ecosystem).
+#   colorama  - cross-platform coloured terminal output.
+# Optional (not installed by default):
+#   dnspython - only needed for CNAME lookups; enable with: pip install dnspython
+requests>=2.28,<3
+colorama>=0.4,<0.5

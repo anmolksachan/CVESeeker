@@ -1,0 +1,10 @@
+# Example CVESeeker scope file.
+# One asset per line. Domains, IPv4, IPv6 and CIDR ranges are supported.
+# Lines starting with '#' and blank lines are ignored.
+
+example.com
+8.8.8.8
+1.1.1.1
+2001:4860:4860::8888
+# a small range (expansion is bounded by CVESEEKER_MAX_CIDR_HOSTS)
+192.0.2.0/30

@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cve-seeker"
+version = "3.0.0"
+description = "Passive vulnerability intelligence platform: assets to vulnerability insights (no active scanning)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "Anmol K Sachan", email = "noreply@example.com" }]
+keywords = ["cve", "vulnerability", "intelligence", "passive", "shodan", "epss", "kev", "poc", "security"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Environment :: Console",
+]
+dependencies = [
+    "requests>=2.28,<3",
+    "colorama>=0.4,<0.5",
+]
+
+[project.optional-dependencies]
+cname = ["dnspython>=2.3,<3"]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "ruff>=0.1",
+    "mypy>=1.0",
+    "pip-audit>=2.5",
+]
+
+[project.scripts]
+cve-seeker = "cve_seeker.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/anmolksachan/CVESeeker"
+
+[tool.setuptools.packages.find]
+include = ["cve_seeker*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+# backup/ keeps the original pre-3.0 monolith verbatim; do not lint it.
+extend-exclude = ["backup"]
+
+[tool.ruff.lint]
+# UP (pyupgrade) is intentionally excluded: the code targets Python 3.9 and uses
+# typing.List/Optional with `from __future__ import annotations` on purpose.
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.mypy]
+python_version = "3.9"
+ignore_missing_imports = true
+warn_unused_ignores = false
