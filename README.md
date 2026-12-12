@@ -25,6 +25,11 @@ nothing is actively probed).
 
 ![CLI](docs/img/cli.png)
 
+Findings stream to the terminal as they are enriched: severity, CVSS, EPSS, KEV
+and the asset each CVE was observed on.
+
+![CVE findings](docs/img/findings.png)
+
 Interactive HTML dashboard: search, sort and filter, with dark and light themes.
 The assets column also shows the inferred service and port for a CVE where a host
 CPE matches, clearly marked unconfirmed.
