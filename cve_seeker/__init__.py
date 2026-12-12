@@ -9,7 +9,7 @@ Original author: Anmol K Sachan (@FR13ND0x7F)
 Philosophy: "Unveiling Cyber Threats: From Assets to Vulnerability Insights"
 """
 
-__version__ = "3.0.0"
+__version__ = "3.1.0"
 __author__ = "Anmol K Sachan (@FR13ND0x7F)"
 
 BANNER = r"""

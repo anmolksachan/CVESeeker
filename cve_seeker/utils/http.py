@@ -45,7 +45,7 @@ class HTTPClient:
         max_retries: int = 3,
         backoff_factor: float = 0.8,
         rate_limit_sleep: float = 1.0,
-        user_agent: str = "CVESeeker/3.0",
+        user_agent: str = "CVESeeker/3.1",
         cache: Optional[CacheProtocol] = None,
         cache_enabled: bool = True,
         sleep_func=time.sleep,

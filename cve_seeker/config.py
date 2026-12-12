@@ -133,7 +133,7 @@ class Config:
     max_retries: int = 3
     backoff_factor: float = 0.8
     rate_limit_sleep: float = 1.0  # base pause when a provider asks us to slow down
-    user_agent: str = "CVESeeker/3.0 (+https://github.com/anmolksachan/CVESeeker)"
+    user_agent: str = "CVESeeker/3.1 (+https://github.com/anmolksachan/CVESeeker)"
 
     # Concurrency (bounded, to never overwhelm providers)
     max_workers: int = 8
