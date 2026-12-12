@@ -41,6 +41,36 @@ def test_asset_table_truncates_many_ips():
     assert "(+3 more)" in line  # shows first 3, summarises the rest
 
 
+def test_host_report_nmap_style_and_passive():
+    assets = [
+        Asset(original="scanme.nmap.org", normalized="scanme.nmap.org", asset_type="domain",
+              ips=["45.33.32.156", "2600:3c01::1"], resolution_status="resolved"),
+        Asset(original="8.8.8.8", normalized="8.8.8.8", asset_type="ipv4",
+              ips=["8.8.8.8"], resolution_status="n/a"),
+    ]
+    ports = {"45.33.32.156": [80, 22], "8.8.8.8": [53]}
+    cves = {"45.33.32.156": ["CVE-1"] * 138}
+    out = "\n".join(ffind.host_report(assets, ports, cves))
+    # nmap-style shape
+    assert "scanme.nmap.org (45.33.32.156)" in out
+    assert "PORT" in out and "STATE" in out and "SERVICE" in out
+    assert "22/tcp" in out and "ssh" in out and "80/tcp" in out and "http" in out
+    assert "138 CVE(s) associated" in out
+    # passive: never claim an active-scan "open" state
+    assert "reported" in out
+    assert "open" not in out
+    # every resolved host is shown, even with no provider record (no silent drop)
+    assert "2600:3c01::1" in out
+    assert "no ports or CVEs reported" in out
+    # a host with ports but no CVEs says so explicitly
+    assert "no CVEs associated" in out
+
+
+def test_service_for_unknown_port():
+    assert ffind.service_for(22) == "ssh"
+    assert ffind.service_for(49999) == "unknown"
+
+
 def test_progress_ascii_fallback_for_non_utf_stream():
     class AsciiStream(io.StringIO):
         encoding = "ascii"

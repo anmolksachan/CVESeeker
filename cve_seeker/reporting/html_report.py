@@ -108,6 +108,14 @@ def _cve_rows(cves: Dict[str, Any]) -> str:
         assets = ", ".join(esc(a) for a in v.get("assets", [])[:8])
         if len(v.get("assets", [])) > 8:
             assets += f' <span class="muted">+{len(v["assets"])-8} more</span>'
+        inferred_products = v.get("inferred_products") or []
+        if inferred_products:
+            inferred_ports = v.get("inferred_ports") or []
+            port_txt = (" :" + ", ".join(str(p) for p in inferred_ports)) if inferred_ports else ""
+            assets += (
+                f'<div class="muted">inferred: {esc(", ".join(inferred_products))}'
+                f'{esc(port_txt)} (unconfirmed)</div>'
+            )
         epss = v.get("epss_score")
         epss_txt = f"{epss:.3f}" if isinstance(epss, (int, float)) else "-"
         cvss = v.get("cvss_score")

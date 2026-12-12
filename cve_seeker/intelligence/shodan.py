@@ -11,11 +11,12 @@ not confirmation that the asset is vulnerable.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import List
+from typing import List, Optional
 
 from ..config import SHODAN_INTERNETDB_URL
 from ..logging import get_logger
 from ..utils.http import HTTPClient
+from ..utils.ratelimit import RateLimiter
 
 log = get_logger("shodan")
 
@@ -36,12 +37,18 @@ class InternetDBRecord:
 class ShodanInternetDB:
     namespace = "shodan_internetdb"
 
-    def __init__(self, http: HTTPClient) -> None:
+    def __init__(self, http: HTTPClient, *, min_interval: float = 0.0,
+                 limiter: Optional[RateLimiter] = None) -> None:
         self.http = http
+        # Proactive pacing so a large scan does not burst the free, unauthenticated
+        # endpoint into rate-limiting us. Paces real calls only; cache hits are free.
+        self.limiter = limiter if limiter is not None else RateLimiter(min_interval)
 
     def lookup(self, ip: str) -> InternetDBRecord:
         url = f"{SHODAN_INTERNETDB_URL}/{ip}"
-        result = self.http.get_json(url, cache_namespace=self.namespace, cache_key=ip)
+        result = self.http.get_json(
+            url, cache_namespace=self.namespace, cache_key=ip, rate_limiter=self.limiter
+        )
 
         if not result.ok:
             # 404 means "no information on file" - a valid, empty observation.

@@ -93,6 +93,17 @@ def _vuln_node(cve: str, v: Dict[str, Any]) -> str:
 
     reasons = "".join(f"<li>{esc(r)}</li>" for r in v.get("priority_reasons", []))
     desc = esc(truncate(v.get("description", ""), 240)) or '<span class="count">no description</span>'
+
+    inferred_html = ""
+    products = v.get("inferred_products") or []
+    ports = v.get("inferred_ports") or []
+    if products:
+        prod_txt = esc(", ".join(products))
+        port_txt = (" on port " + esc(", ".join(str(p) for p in ports))) if ports else ""
+        inferred_html = (
+            f'<div class="meta">Inferred service: {prod_txt}{port_txt} '
+            f'<span class="count">(inferred from CPE match, unconfirmed)</span></div>'
+        )
     return (
         f'<details class="cve" data-text="{esc(cve.lower())} {esc(priority.lower())} {esc((v.get("description") or "").lower())}">'
         f'<summary><span class="dot d-{pcls}"></span><span class="mono">{esc(cve)}</span> '
@@ -100,6 +111,7 @@ def _vuln_node(cve: str, v: Dict[str, Any]) -> str:
         f'<span class="count">{esc(cvss_txt)} · {esc(epss_txt)}</span></summary>'
         f'<div class="meta">{desc}</div>'
         f'<div class="meta">Confidence: {esc(v.get("confidence",""))} · Verification: {esc(v.get("verification",""))}</div>'
+        f'{inferred_html}'
         f'<details><summary class="count">why this priority</summary><ul class="meta">{reasons}</ul></details>'
         f'{poc_html}</details>'
     )

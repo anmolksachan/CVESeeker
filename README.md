@@ -19,17 +19,20 @@ Coded with ❤️ by Anmol K Sachan ([@FR13ND0x7F](https://twitter.com/fr13nd0x7
 
 ## Screenshots
 
-Command line: section-by-section progress, findings streamed as they are
-confirmed, and a clear summary.
+Command line: section-by-section progress and an nmap-style per-host view of the
+provider-reported ports and CVE counts (state is "reported", never "open", since
+nothing is actively probed).
 
 ![CLI](docs/img/cli.png)
 
 Interactive HTML dashboard: search, sort and filter, with dark and light themes.
+The assets column also shows the inferred service and port for a CVE where a host
+CPE matches, clearly marked unconfirmed.
 
 ![Dashboard](docs/img/dashboard.png)
 
 Asset tree: explore Asset -> IP -> CVE -> POC references, with an explainable
-priority breakdown per finding.
+priority breakdown and the inferred service/port per finding.
 
 ![Asset tree](docs/img/tree.png)
 
@@ -46,8 +49,10 @@ priority breakdown per finding.
 
 - **Asset intake** - domains, subdomains (as supplied), IPv4, IPv6, CIDR ranges and mixed files, with real validation (`ipaddress`), de-duplication and normalisation.
 - **DNS resolution** - A/AAAA via the standard library, optional CNAME (dnspython). No active subdomain discovery.
-- **Shodan InternetDB** - previously observed ports, hostnames, CPEs and CVE associations (free, unauthenticated).
+- **Shodan InternetDB** - previously observed ports, hostnames, CPEs and CVE associations (free, unauthenticated), with proactive request pacing so large scans stay a good API citizen (`CVESEEKER_SHODAN_MIN_INTERVAL`).
+- **nmap-style host view** - a per-host port table on the command line, with state shown as "reported" (provider observation), never "open", because nothing is probed.
 - **CVE enrichment** - NVD (CVSS v3.1/3.0/2, CWE, products/vendors, references), CISA KEV (known exploited), FIRST EPSS (exploit probability).
+- **Inferred service/port** - a CVE's NVD-affected product matched against the host's observed CPEs suggests the likely service and reported port, always labelled inferred and unconfirmed (InternetDB does not link a CVE to a port).
 - **POC intelligence** - public reference discovery via poc-in-github (optional GitHub code search), **metadata only**, with a relevance classification.
 - **Explainable prioritisation** - Critical/High/Medium/Low/Informational/Needs-verification, with a per-finding reason breakdown. Not CVSS-alone.
 - **Evidence & confidence** - tracked separately from severity; nothing is marked "confirmed" off passive data.

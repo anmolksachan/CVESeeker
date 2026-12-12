@@ -76,3 +76,27 @@ def test_epss_batch():
     out = EPSS(http).lookup_many(["CVE-2021-44228", "CVE-2000-0001"])
     assert out["CVE-2021-44228"].score == 0.97
     assert "CVE-2000-0001" not in out
+
+
+def test_shodan_default_min_interval_builds_limiter():
+    http = FakeHTTP({})
+    db = ShodanInternetDB(http, min_interval=0.3)
+    assert db.limiter.min_interval == 0.3
+
+
+def test_shodan_paces_successive_requests():
+    from cve_seeker.utils.ratelimit import RateLimiter
+
+    clock = [0.0]
+    sleeps = []
+
+    def fake_sleep(seconds):
+        sleeps.append(seconds)
+        clock[0] += seconds
+
+    limiter = RateLimiter(0.5, sleep_func=fake_sleep, clock=lambda: clock[0])
+    http = FakeHTTP({"1.1.1.1": (200, {"ports": [80]}), "2.2.2.2": (200, {"ports": [22]})})
+    db = ShodanInternetDB(http, limiter=limiter)
+    db.lookup("1.1.1.1")
+    db.lookup("2.2.2.2")
+    assert any(s > 0 for s in sleeps)  # the second real call was paced

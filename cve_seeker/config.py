@@ -138,6 +138,12 @@ class Config:
     # Concurrency (bounded, to never overwhelm providers)
     max_workers: int = 8
 
+    # Proactive pacing for the unauthenticated Shodan InternetDB endpoint:
+    # a minimum interval (seconds) between real network calls, shared across
+    # worker threads. Keeps large scans a good API citizen so InternetDB does
+    # not start returning 429s. Set 0 to disable (reactive backoff still applies).
+    shodan_min_interval: float = 0.1
+
     # Caching
     cache_enabled: bool = True
     cache_ttl: int = 86_400  # seconds; KEV/EPSS/NVD responses are cached for a day
@@ -185,6 +191,7 @@ class Config:
             max_retries=_as_int(get("CVESEEKER_MAX_RETRIES"), 3),
             backoff_factor=_as_float(get("CVESEEKER_BACKOFF"), 0.8),
             max_workers=_as_int(get("CVESEEKER_MAX_WORKERS"), 8),
+            shodan_min_interval=_as_float(get("CVESEEKER_SHODAN_MIN_INTERVAL"), 0.1),
             cache_enabled=_as_bool(get("CVESEEKER_CACHE_ENABLED"), True),
             cache_ttl=_as_int(get("CVESEEKER_CACHE_TTL"), 86_400),
             nvd_api_key=get("NVD_API_KEY") or None,

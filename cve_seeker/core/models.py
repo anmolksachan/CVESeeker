@@ -94,6 +94,11 @@ class Vulnerability:
     modified: str = ""
     references: List[str] = field(default_factory=list)
     assets: List[str] = field(default_factory=list)
+    # Heuristic, explicitly-unconfirmed link to a service/port: the host product(s)
+    # whose CPE matched this CVE's affected products, and the reported ports that
+    # product commonly runs on. Never presented as confirmed. See analysis.inference.
+    inferred_products: List[str] = field(default_factory=list)
+    inferred_ports: List[int] = field(default_factory=list)
     pocs: List[PocReference] = field(default_factory=list)
     sources: List[str] = field(default_factory=list)
     confidence: str = "provider-reported association"

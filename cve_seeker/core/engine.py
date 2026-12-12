@@ -69,7 +69,7 @@ class Engine:
             cache_enabled=config.cache_enabled,
         )
         # Providers
-        self.shodan = ShodanInternetDB(self.http)
+        self.shodan = ShodanInternetDB(self.http, min_interval=config.shodan_min_interval)
         self.nvd = NVD(self.http, api_key=config.nvd_api_key) if config.enable_nvd else None
         self.kev = CisaKev(self.http) if config.enable_kev else None
         self.epss = EPSS(self.http) if config.enable_epss else None
@@ -128,10 +128,15 @@ class Engine:
 
         unique_ips = manager.unique_ips()
         self._section("Shodan InternetDB  (passive port & CVE lookup)")
-        ports_by_ip, ip_to_cves = self._collect_shodan(unique_ips)
+        ports_by_ip, cpes_by_ip, ip_to_cves = self._collect_shodan(unique_ips)
 
         all_cves = sorted({c for cves in ip_to_cves.values() for c in cves})
         log.info("collected %d unique CVEs across %d IPs", len(all_cves), len(unique_ips))
+
+        if not self.config.quiet and (ports_by_ip or ip_to_cves):
+            print("", file=sys.stderr)  # gap after the "collected ..." log line
+            for line in ffind.host_report(manager.assets, ports_by_ip, ip_to_cves):
+                print(line, file=sys.stderr)
 
         # Map each CVE to the asset(s) it was observed on, for asset-aware output.
         cve_to_assets: Dict[str, List[str]] = {}
@@ -160,6 +165,7 @@ class Engine:
         poc_bar.close()
 
         vulns = correlate(ip_to_cves, enriched, pocs, ip_to_domains=manager.ip_to_domains)
+        self._infer_services(vulns, ip_to_cves, cpes_by_ip, ports_by_ip)
 
         self._record_provider_status()
         report = json_report.build_report(
@@ -324,9 +330,10 @@ class Engine:
 
     def _collect_shodan(self, ips: List[str]):
         ports_by_ip: Dict[str, List[int]] = {}
+        cpes_by_ip: Dict[str, List[str]] = {}
         ip_to_cves: Dict[str, List[str]] = {}
         if not ips:
-            return ports_by_ip, ip_to_cves
+            return ports_by_ip, cpes_by_ip, ip_to_cves
         workers = min(self.config.max_workers, len(ips))
         bar = make_bar(len(ips), "  querying", enabled=not self.config.quiet)
         with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -335,11 +342,35 @@ class Engine:
                     self.provider_status["shodan_internetdb"] = "partial (some lookups failed)"
                 if record.ports:
                     ports_by_ip[ip] = record.ports
+                if record.cpes:
+                    cpes_by_ip[ip] = record.cpes
                 if record.vulns:
                     ip_to_cves[ip] = record.vulns
                 bar.update()
         bar.close()
-        return ports_by_ip, ip_to_cves
+        return ports_by_ip, cpes_by_ip, ip_to_cves
+
+    @staticmethod
+    def _infer_services(vulns, ip_to_cves, cpes_by_ip, ports_by_ip) -> None:
+        """Attach a heuristic, unconfirmed service/port hint to each CVE by
+        matching its NVD-affected products against the host CPEs it appears on."""
+        from ..analysis import inference as infer_mod
+
+        cve_to_ips: Dict[str, List[str]] = {}
+        for ip, cves in ip_to_cves.items():
+            for c in cves:
+                cve_to_ips.setdefault(c.upper(), []).append(ip)
+        for cve, vuln in vulns.items():
+            host_cpes: List[str] = []
+            host_ports: List[int] = []
+            for ip in cve_to_ips.get(cve.upper(), []):
+                host_cpes.extend(cpes_by_ip.get(ip, []))
+                host_ports.extend(ports_by_ip.get(ip, []))
+            if not host_cpes:
+                continue
+            products, ports = infer_mod.infer(vuln.products, vuln.vendors, host_cpes, host_ports)
+            vuln.inferred_products = products
+            vuln.inferred_ports = ports
 
     def _record_provider_status(self) -> None:
         self.provider_status.setdefault("shodan_internetdb", "ok")
